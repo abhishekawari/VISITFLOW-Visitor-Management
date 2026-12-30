@@ -42,15 +42,15 @@ function Dashboard() {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/visitors/${id}/status`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ status }),
-        }
-      );
+  `https://visitflow-backend.onrender.com/api/visitors/${id}/status`,
+  {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  }
+);
 
       const data = await response.json();
 

@@ -38,7 +38,7 @@ const handleSubmit = async (e) => {
 
   try {
     const response = await fetch(
-      "http://localhost:5000/api/visitors",
+      "https://visitflow-backend.onrender.com/api/visitors",
       {
         method: "POST",
         headers: {

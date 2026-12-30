@@ -16,7 +16,7 @@ function Dashboard() {
       setError("");
 
       const response = await fetch(
-        "http://localhost:5000/api/visitors"
+        "https://visitflow-backend.onrender.com/api/visitors"
       );
 
       if (!response.ok) {

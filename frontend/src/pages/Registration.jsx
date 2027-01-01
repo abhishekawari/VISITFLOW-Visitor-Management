@@ -30,49 +30,50 @@ function Registration() {
     setMessage("");
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  setSubmitting(true);
-  setMessage("");
+    setSubmitting(true);
+    setMessage("");
+    setMessageType("");
 
-  try {
-    const response = await fetch(
-      "https://visitflow-backend.onrender.com/api/visitors",
-      {
+    try {
+      const token = localStorage.getItem("visitflow_token");
+
+      if (!token) {
+        throw new Error("Please login first to register a visitor.");
+      }
+
+      const API_URL =
+        import.meta.env.VITE_API_URL ||
+        "https://visitflow-backend.onrender.com";
+
+      const response = await fetch(`${API_URL}/api/visitors`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed!");
       }
-    );
 
-    const data = await response.json();
+      setMessage("Visitor registered successfully! Data saved to MongoDB.");
+      setMessageType("success");
+      setForm(initialForm);
 
-    if (!response.ok) {
-      throw new Error(data.message || "Registration failed!");
+    } catch (error) {
+      setMessage(error.message || "Backend connection failed!");
+      setMessageType("error");
+    } finally {
+      setSubmitting(false);
     }
-
-    setMessage("Visitor registered successfully! Data saved to MongoDB.");
-    
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      company: "",
-      host: "",
-      purpose: "",
-      date: "",
-      time: "",
-    });
-
-  } catch (error) {
-    setMessage(error.message || "Backend connection failed!");
-  } finally {
-    setSubmitting(false);
-  }
-};
+  };
 
   const inputClass =
     "mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100";
@@ -269,6 +270,7 @@ const handleSubmit = async (e) => {
               onClick={() => {
                 setForm(initialForm);
                 setMessage("");
+                setMessageType("");
               }}
               className="flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
             >

@@ -186,11 +186,13 @@ app.post(
       });
 
     } catch (error) {
-      res.status(500).json({
-        message: "Error Registering Visitor",
-        error: error.message
-      });
-    }
+  console.error("Registration Error:", error);
+
+  res.status(500).json({
+    message: "Error Registering Visitor",
+    error: error.message
+  });
+}
   }
 );
 

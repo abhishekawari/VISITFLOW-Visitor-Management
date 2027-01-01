@@ -4,6 +4,8 @@ const cors = require("cors");
 require("dotenv").config();
 
 const authRoutes = require("./routes/authRoutes");
+const upload = require("./middleware/uploadMiddleware");
+
 const {
   protect,
   authorizeRoles
@@ -82,6 +84,10 @@ const visitorSchema = new mongoose.Schema(
       type: String,
       enum: ["Pending", "Checked In", "Checked Out"],
       default: "Pending"
+    },
+    photo: {
+      type: String,
+      default: ""
     }
   },
   {
@@ -101,7 +107,6 @@ app.get("/", (req, res) => {
 
 // ===============================
 // GET ALL VISITORS
-// Admin, Security, Employee
 // ===============================
 
 app.get(
@@ -127,13 +132,13 @@ app.get(
 
 // ===============================
 // REGISTER NEW VISITOR
-// Admin, Security, Employee, Visitor
 // ===============================
 
 app.post(
   "/api/visitors",
   protect,
   authorizeRoles("Admin", "Security", "Employee", "Visitor"),
+  upload.single("photo"),
   async (req, res) => {
     try {
       const {
@@ -169,7 +174,8 @@ app.post(
         host,
         purpose,
         date,
-        time
+        time,
+        photo: req.file ? req.file.path : ""
       });
 
       const savedVisitor = await newVisitor.save();
@@ -190,7 +196,6 @@ app.post(
 
 // ===============================
 // UPDATE VISITOR STATUS
-// Admin, Security only
 // ===============================
 
 app.put(
@@ -267,7 +272,11 @@ const startServer = async () => {
     });
 
   } catch (error) {
-    console.error("MongoDB Connection Failed:", error.message);
+    console.error(
+      "Server Connection Failed:",
+      error.message
+    );
+
     process.exit(1);
   }
 };
